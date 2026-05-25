@@ -1,0 +1,22 @@
+{
+  "name": "bug-tracker-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express and MongoDB backend for the bug tracker app.",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test",
+    "lint": "node scripts/lint.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mongoose": "^8.15.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
