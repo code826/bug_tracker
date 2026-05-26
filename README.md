@@ -9,7 +9,7 @@ A production-ready, full-stack bug tracking web application featuring an interac
 *   **Production Frontend:** [https://bug-tracker-client-gules.vercel.app/](https://bug-tracker-client-gules.vercel.app/)
 *   **Production Backend API:** [https://bug-tracker-mp94.onrender.com/api](https://bug-tracker-mp94.onrender.com/api)
 
-> 💡 **Important Deployment Note:** The backend is hosted on a **Free Tier Render instance**. If the app has been idle, the server will go to sleep. The first request (such as opening the app or refreshing) may trigger a cold start and can take **50–60 seconds** to spin back up. Subsequent operations will be extremely fast.
+> 💡 **Important Deployment Note:** The backend is hosted on a **Free Tier Render instance**. If the app has been idle, the server will go to sleep. The first request (such as opening the app or refreshing) may trigger a cold start and can take **50–70 seconds** to spin back up. Subsequent operations will be extremely fast.
 
 ---
 
