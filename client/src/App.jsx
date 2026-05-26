@@ -288,6 +288,7 @@ function AnalyticsPage() {
   const [refreshToken, setRefreshToken] = React.useState(0);
   const [selectedProgress, setSelectedProgress] = React.useState(null);
   const [selectedWeeklySeverity, setSelectedWeeklySeverity] = React.useState(null);
+  const [userWeeklyExpanded, setUserWeeklyExpanded] = React.useState(null);
 
   React.useEffect(() => {
     let active = true;
@@ -344,6 +345,9 @@ function AnalyticsPage() {
       active = false;
     };
   }, [dateRange, refreshToken]);
+
+  const defaultExpanded = !!(data?.weeklySeverity && data.weeklySeverity.length > 5);
+  const isWeeklyExpanded = userWeeklyExpanded !== null ? userWeeklyExpanded : defaultExpanded;
 
   return (
     <section className="page-stack">
@@ -416,35 +420,131 @@ function AnalyticsPage() {
             />
           </section>
 
+          {/* Section 1: Range-Based Performance */}
+          <div className="section-divider">
+            <h3 className="section-title">Range-Based Performance</h3>
+            <p className="section-subtitle">
+              Metrics in this section respond to the selected analytics range filter above.
+            </p>
+          </div>
+
           <section className="dashboard-grid">
-            <ChartCard
-              title="Progress distribution"
-              description="Canonical release stages across the backlog."
-              className="chart-span"
-            >
-              <ProgressPieChart
-                items={data.progressDistribution}
-                selected={selectedProgress}
-                onSelect={(label) => setSelectedProgress((current) => (current === label ? null : label))}
-              />
-            </ChartCard>
+            {isWeeklyExpanded ? (
+              <>
+                {/* Render expanded Weekly Severity chart first (span 12) */}
+                <ChartCard
+                  title="Weekly severity pressure"
+                  description={`Bugs reported in ${getDateRangeLabel(dateRange).toLowerCase()}.`}
+                  className="chart-card-full"
+                  actions={
+                    <button
+                      type="button"
+                      className="btn-toggle-expand"
+                      onClick={() => setUserWeeklyExpanded(false)}
+                      aria-label="Collapse weekly chart"
+                    >
+                      <svg
+                        className="icon-sm"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        style={{ width: '14px', height: '14px' }}
+                      >
+                        <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7" />
+                      </svg>
+                      <span>Collapse</span>
+                    </button>
+                  }
+                >
+                  <WeeklySeverityChart
+                    weeks={data.weeklySeverity}
+                    selectedSeverity={selectedWeeklySeverity}
+                    onSelectSeverity={(severity) =>
+                      setSelectedWeeklySeverity((current) => (current === severity ? null : severity))
+                    }
+                  />
+                </ChartCard>
 
-            <ChartCard
-              title="Weekly severity pressure"
-              description={`Bugs reported in ${getDateRangeLabel(dateRange).toLowerCase()}.`}
-            >
-              <WeeklySeverityChart
-                weeks={data.weeklySeverity}
-                selectedSeverity={selectedWeeklySeverity}
-                onSelectSeverity={(severity) =>
-                  setSelectedWeeklySeverity((current) => (current === severity ? null : severity))
-                }
-              />
-            </ChartCard>
+                {/* Render Progress Distribution below (span 12) */}
+                <ChartCard
+                  title="Progress distribution"
+                  description="Canonical release stages across the backlog."
+                  className="chart-card-full"
+                >
+                  <ProgressPieChart
+                    items={data.progressDistribution}
+                    selected={selectedProgress}
+                    onSelect={(label) => setSelectedProgress((current) => (current === label ? null : label))}
+                  />
+                </ChartCard>
+              </>
+            ) : (
+              <>
+                {/* Render Progress Distribution first (span 5) */}
+                <ChartCard
+                  title="Progress distribution"
+                  description="Canonical release stages across the backlog."
+                  className="chart-span"
+                >
+                  <ProgressPieChart
+                    items={data.progressDistribution}
+                    selected={selectedProgress}
+                    onSelect={(label) => setSelectedProgress((current) => (current === label ? null : label))}
+                  />
+                </ChartCard>
 
+                {/* Render Weekly Severity second (span 7) */}
+                <ChartCard
+                  title="Weekly severity pressure"
+                  description={`Bugs reported in ${getDateRangeLabel(dateRange).toLowerCase()}.`}
+                  className="chart-span-7"
+                  actions={
+                    <button
+                      type="button"
+                      className="btn-toggle-expand"
+                      onClick={() => setUserWeeklyExpanded(true)}
+                      aria-label="Expand weekly chart"
+                    >
+                      <svg
+                        className="icon-sm"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        style={{ width: '14px', height: '14px' }}
+                      >
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+                      </svg>
+                      <span>Expand</span>
+                    </button>
+                  }
+                >
+                  <WeeklySeverityChart
+                    weeks={data.weeklySeverity}
+                    selectedSeverity={selectedWeeklySeverity}
+                    onSelectSeverity={(severity) =>
+                      setSelectedWeeklySeverity((current) => (current === severity ? null : severity))
+                    }
+                  />
+                </ChartCard>
+              </>
+            )}
+          </section>
+
+          {/* Section 2: Global Backlog Metrics */}
+          <div className="section-divider">
+            <h3 className="section-title">Global Backlog Metrics</h3>
+            <p className="section-subtitle">
+              Structural distributions, queue aging, and lifetime performance metrics across the entire history.
+            </p>
+          </div>
+
+          <section className="dashboard-grid">
             <ChartCard
               title="Release funnel"
               description="How the backlog narrows as bugs move toward live."
+              className="chart-span-6"
             >
               <FunnelChart items={data.funnel} />
             </ChartCard>
@@ -452,6 +552,7 @@ function AnalyticsPage() {
             <ChartCard
               title="Severity distribution"
               description="Current active bugs by impact level."
+              className="chart-span-6"
             >
               <SeverityDistribution items={data.severityDistribution} />
             </ChartCard>
@@ -459,11 +560,16 @@ function AnalyticsPage() {
             <ChartCard
               title="Backlog aging"
               description="Average and maximum age by progress stage."
+              className="chart-span-6"
             >
               <AgingList items={data.aging} />
             </ChartCard>
 
-            <ChartCard title="Recent activity" description="Latest progress transitions.">
+            <ChartCard
+              title="Recent activity"
+              description="Latest progress transitions."
+              className="chart-span-6"
+            >
               <RecentActivityList items={data.recentActivity} />
             </ChartCard>
           </section>
@@ -1004,7 +1110,7 @@ function BugDetailPage() {
   );
 }
 
-function ChartCard({ title, description, children, className = '' }) {
+function ChartCard({ title, description, children, className = '', actions = null }) {
   return (
     <Card className={`chart-card ${className}`}>
       <div className="chart-header">
@@ -1012,6 +1118,7 @@ function ChartCard({ title, description, children, className = '' }) {
           <h2>{title}</h2>
           <p>{description}</p>
         </div>
+        {actions && <div className="chart-actions">{actions}</div>}
       </div>
       {children}
     </Card>

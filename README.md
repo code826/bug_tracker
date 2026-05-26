@@ -1,197 +1,118 @@
-# Bug Tracker Web App
+# 🐛 Bug Tracker Enterprise Web App
 
-A production-ready, full-stack bug tracking web application built with **React**, **Express**, and **MongoDB**. The app features a comprehensive analytics dashboard, real-time filters, robust validation, and full history tracking for bug status transitions.
-
----
-
-## 🏗️ Architecture & Project Structure
-
-The project is structured as a monorepo containing a `client` (frontend) and a `server` (backend):
-
-```text
-bug_tracker/
-├── PLAN.md                 # Detailed implementation details
-├── README.md               # Production & setup guide (this file)
-├── package.json            # Root configuration and shared scripts
-├── .env.example            # Environment variables template
-├── client/                 # Frontend React application (Vite)
-│   ├── src/
-│   │   ├── api/            # API client layers (http, bugs, analytics)
-│   │   ├── components/     # Reusable UI components & layouts (AppShell, BugTable, etc.)
-│   │   ├── pages/          # View routing pages
-│   │   ├── lib/            # Utilities, formatting, & validations
-│   │   └── styles/         # CSS styles
-│   └── package.json
-└── server/                 # Backend Node.js / Express API
-    ├── src/
-    │   ├── config/         # DB & environment loader configuration
-    │   ├── controllers/    # Route controllers
-    │   ├── middlewares/    # Error handler, validateRequest, notFound
-    │   ├── models/         # Mongoose models (Bug, ProgressTransition)
-    │   ├── routes/         # Express API routers
-    │   └── services/       # Core business logic layer
-    └── package.json
-```
+A production-ready, full-stack bug tracking web application featuring an interactive analytics dashboard, progress pipelines, status history timelines, dynamic multi-select filters, and robust server-side schema validations.
 
 ---
 
-## 🛠️ Tech Stack & Key Features
+### 🌐 Live Production Deployments
 
-### Frontend (Client)
-- **Vite + React (JavaScript)**: Ultra-fast builds and reactive UI updates.
-- **Tailwind CSS**: Modern, utility-first design.
-- **Analytics Dashboard**: Severity & progress distributions, historical trends, throughput metrics, and average developer cycle time (from `In Development` to `Live`).
-- **Advanced Dynamic Filtering**: Multi-select filters by severity, progress stage, date ranges, and reporter names.
-- **Progress Tracking & Timeline**: Visual activity feed mapping out status history.
+*   **Production Frontend:** [https://bug-tracker-client-gules.vercel.app/](https://bug-tracker-client-gules.vercel.app/)
+*   **Production Backend API:** [https://bug-tracker-mp94.onrender.com/api](https://bug-tracker-mp94.onrender.com/api)
 
-### Backend (Server)
-- **Node.js + Express**: Scalable, modular API routing using a service-oriented architecture.
-- **Mongoose + MongoDB**: Strongly-typed schema modeling with indexes configured for optimized lookup and search.
-- **State History Tracking**: Triggers write updates to a `ProgressTransition` history collection whenever a bug's progress status is updated.
-- **Robust Schema Validation**: Zero database write side-effects by checking parameters with validation middlewares.
+> 💡 **Important Deployment Note:** The backend is hosted on a **Free Tier Render instance**. If the app has been idle, the server will go to sleep. The first request (such as opening the app or refreshing) may trigger a cold start and can take **50–60 seconds** to spin back up. Subsequent operations will be extremely fast.
 
 ---
 
-## ⚙️ Local Development Setup
+### 🖥️ Application Dashboard Preview
 
-### 1. Prerequisites
-- **Node.js** v20+
-- **MongoDB** (Local instance or MongoDB Atlas connection string)
+Below is the dynamic and responsive interface of the Bug Tracker analytics console, showcasing the **Range-Based Performance** section (which automatically expands to full-width when there are more than 5 weekly intervals, and includes manual toggle controls) and the **Global Backlog Metrics**:
 
-### 2. Local Environment Variables
-Create a `.env` file in the root directory (you can copy the template from `.env.example`):
-```bash
-# General
-NODE_ENV=development
-PORT=4000
-
-# Backend Configuration
-MONGODB_URI=mongodb://127.0.0.1:27017/bug_tracker
-CORS_ORIGIN=http://localhost:5173
-
-# Frontend Configuration
-VITE_API_URL=http://localhost:4000/api
-```
-
-### 3. Installation
-Install dependencies in the root (this will automatically configure both client and server thanks to npm workspaces):
-```bash
-npm install
-```
-
-### 4. Seed the Database
-Populate your database with sample bugs and dynamic transition histories:
-```bash
-npm run seed
-```
-
-### 5. Start Development Servers
-Run both client and server concurrently with a single command:
-```bash
-npm run dev
-```
-- **Frontend URL**: `http://localhost:5173`
-- **Backend Health Check**: `http://localhost:4000/api/health`
+![Bug Tracker Analytics Console](./screenshot/analytics.png)
 
 ---
 
-## 🚀 Production Deployment Guide
+## 🛠️ Technology Stack
 
-Deploying this multi-tier application involves configuring a cloud-hosted MongoDB instance (MongoDB Atlas), deploying the REST API to **Render**, and hosting the frontend client on **Netlify**.
+### Frontend Client
+*   **Vite + React (JavaScript)**: Hot-reloading module bundler for high-speed client-side rendering.
+*   **Tailwind CSS & Modular UI**: High-end styling patterns for rich data displays, loading skeletons, and inline form feedback.
+*   **Flexible Layouts**: Automatic chart expansion when data scales, plus responsive grid behaviors.
 
----
-
-### Step 1: Database Setup (MongoDB Atlas)
-1. Sign up/log in to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
-2. Create a new **Free Tier (M0)** Cluster.
-3. Under **Database Access**, create a user with a secure password and standard read/write permissions.
-4. Under **Network Access**, add `0.0.0.0/0` to allow traffic from Render and Netlify.
-5. Go to your cluster **Database** view, click **Connect** -> **Drivers**, and copy the connection string. Replace the password placeholder with your database user password:
-   ```text
-   mongodb+srv://<username>:<password>@cluster0.xxxx.mongodb.net/bug_tracker?retryWrites=true&w=majority
-   ```
+### Backend Server & DB
+*   **Node.js + Express**: Enterprise service-layered REST architecture.
+*   **Mongoose + MongoDB**: Fully indexed models mapping bugs and transition states with validation hooks.
 
 ---
 
-### Step 2: Backend Deployment (Render)
-1. Sign in to [Render](https://render.com).
-2. Click **New +** -> **Web Service**.
-3. Connect your GitHub repository.
-4. In the configuration dashboard, set:
-   - **Name**: `bug-tracker-backend` (or custom name)
-   - **Runtime**: `Node`
-   - **Root Directory**: `server` (Important: points Render directly to the backend directory)
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-5. Click **Advanced**, and add the following **Environment Variables**:
-   - `NODE_ENV`: `production`
-   - `PORT`: `10000` (Render's default)
-   - `MONGODB_URI`: *Your MongoDB Atlas Connection String*
-   - `CORS_ORIGIN`: *Your future Netlify frontend URL (e.g. `https://your-app.netlify.app`)*
-6. Click **Create Web Service**. Once deployed, copy your service's live URL (e.g. `https://bug-tracker-backend.onrender.com`).
+## 🗄️ Database & Schema Design
+
+To ensure data integrity, optimized query performance, and reliable analytical lookups, the system relies on two highly-structured Mongoose models equipped with single and compound indexes:
+
+### 1. `Bug` Schema
+Stores core information regarding bug reports. Soft-deletes are handled by filtering on the `deletedAt` field.
+*   `title` (String, required): Maximum of `160` characters, trimmed.
+*   `severity` (String, required): Restrained to strict enum enforcements: `['Critical', 'High', 'Medium', 'Low', 'Trivial']`. Indexed.
+*   `progress` (String, required): Restrained to strict status enforcements: `['Not Started', 'In Development', 'In Code Review', 'In QA', 'Ready for Release', 'Live']`. Defaults to `'Not Started'`. Indexed.
+*   `reporterName` (String, required): Trimmed and indexed for dynamic reporter filters.
+*   `estimatedFixHours` (Number, required): Validated to be non-negative (`min: 0`).
+*   `dateReported` (Date, required): Indexed for range filtration.
+*   `deletedAt` (Date, optional): Defaults to `null`. Used for soft-delete pipelines.
+
+#### ⚡ Performance Indexes on `Bug`:
+To prevent table scans under filtering operations, the collection is indexed:
+*   Compound: `{ progress: 1, severity: 1, dateReported: -1 }` (Optimizes multi-select filtration and default chronological order).
+*   Compound: `{ reporterName: 1, deletedAt: 1 }` (Optimizes filtering bugs by active reporters).
+*   Compound: `{ progress: 1, deletedAt: 1 }` (Optimizes progress counters excluding soft-deleted records).
+*   Compound: `{ severity: 1, deletedAt: 1 }` (Optimizes severity distributions).
+*   Compound: `{ dateReported: -1, deletedAt: 1 }` (Optimizes analytical date range aggregates).
+
+### 2. `ProgressTransition` Schema
+Stores historical logs of progress transitions. It represents a 1-to-many audit trail pointing back to the parent bug.
+*   `bugId` (ObjectId, required): Reference to the parent `Bug` collection. Indexed.
+*   `fromProgress` (String, optional): The previous progress state. Can be `null` for initial log entries.
+*   `toProgress` (String, required): The destination progress state.
+*   `note` (String, optional): Optional notes annotation capturing comments at transition time.
+*   `changedAt` (Date, required): Defaults to current time. Indexed.
+
+#### ⚡ Performance Indexes on `ProgressTransition`:
+*   Compound: `{ bugId: 1, changedAt: 1 }` (Allows O(1) scans to fetch chronological progress timelines for any bug).
 
 ---
 
-### Step 3: Frontend Deployment (Netlify)
-Netlify hosts client-side Single Page Applications (SPAs) extremely efficiently.
+## 🚀 Key Functional Capabilities (Fully Implemented)
 
-#### 1. SPA Routing Configuration
-Because the application uses client-side routing (`react-router-dom`), you must configure Netlify to redirect all navigation paths back to `index.html`. 
-Create a file named `_redirects` inside your `client/public/` folder (or verify it compiles to `client/dist/_redirects`) with the following content:
-```text
-/*    /index.html   200
-```
+### 1. Robust CRUD Queue Operations
+*   **Log (Create)**: Submit bugs with exact impact/severity mappings, estimates, and reporters.
+*   **Read (Retrieve)**: Inspect lists via dynamic paginated requests and drill down into highly-detailed single dossier cards.
+*   **Update & Partial Patch**: Perform partial updates, modifying single or multiple fields of a bug in a single request.
+*   **Soft-delete**: Safe deletion model setting `deletedAt` timestamps, preserving history while cleanly omitting deleted bugs from calculations and lists.
 
-#### 2. Deploy via Netlify Dashboard
-1. Log in to [Netlify](https://www.netlify.com).
-2. Click **Add new site** -> **Import from an existing project**.
-3. Select your git provider and authorize your repository.
-4. Set the following Build & Deploy configurations:
-   - **Base directory**: `client` (Important: points Netlify directly to the React application)
-   - **Build command**: `npm run build`
-   - **Publish directory**: `dist`
-5. Go to **Site Configuration** -> **Environment variables** -> **Add a variable**:
-   - Add `VITE_API_URL` with your Render backend API URL (e.g., `https://bug-tracker-backend.onrender.com/api`).
-6. Click **Deploy Site**. Netlify will build the production assets and serve your bug tracker application under a secure HTTPS subdomain!
+### 2. State History & Progress Timelines
+*   Automatic background triggers that write a `ProgressTransition` history entry whenever a bug’s status is updated, creating a secure audit log of all movement.
+
+### 3. Dynamic Backlog Filtering
+*   Fully interactive filter drawer supporting full-text search, multiple severities selection, multiple progress stage selectors, date ranges, and a dynamic reporter directory extracted straight from database fields.
+
+![Triage Backlog Filtering Interface](./screenshot/filter.png)
+
+### 4. Range-Based & Global Analytics
+*   **Range-Based Performance**: Charts (Weekly Severity, Progress Pie) update dynamically based on the selected date range.
+*   **Global Backlog Metrics**: Backlog aging, conversion funnels, and average dev-to-live cycle hours calculate globally.
 
 ---
 
-## 🧪 Testing & Verification
+## 📡 API Reference Index
 
-### Automated Tests
-Run unit and integration tests written for controllers, database operations, and analytics:
-```bash
-npm run test
-```
+All APIs respond with a consistent envelope: `{ "data": ..., "meta": ..., "error": ... }`.
 
-### Static Analysis
-Perform lint checks on both client and server:
-```bash
-npm run lint
-```
+### 🏥 System Status
+*   `GET /api/health` - Performs health diagnostics on DB connectivity and returns uptime metrics.
 
----
+### 🐛 Bug Management
+*   `GET /api/bugs` - Returns paginated, searched, and sorted lists of active bugs.
+*   `POST /api/bugs` - Inserts a new bug and records the initial `Not Started` transition history.
+*   `GET /api/bugs/:id` - Retrieves comprehensive details for a single bug.
+*   `PATCH /api/bugs/:id` - Performs partial updates (creates a transition state record if `progress` changes).
+*   `DELETE /api/bugs/:id` - Soft-deletes a bug.
 
-## 📝 API Overview
+### 👥 Reporter Directory
+*   `GET /api/reporters` - Retrieves unique list of active reporters for filter criteria.
 
-The backend serves a unified API responding with standard success and error envelopes.
-
-### General & Health
-- `GET /api/health` - Check health status and database connectivity.
-
-### Bugs CRUD
-- `GET /api/bugs` - Get filtered, searched, and paginated bugs.
-- `POST /api/bugs` - Create a new bug and save its initial progress transition.
-- `GET /api/bugs/:id` - Fetch bug details with transition history.
-- `PATCH /api/bugs/:id` - Perform partial updates (creates a transition history record if `progress` changes).
-- `DELETE /api/bugs/:id` - Soft-deletes a bug.
-
-### Reporters
-- `GET /api/reporters` - Returns unique list of active reporters for frontend filters.
-
-### Analytics Endpoints
-- `GET /api/analytics/summary` - General metrics (averages, totals, transition counters).
-- `GET /api/analytics/severity-distribution` - Severity counters.
-- `GET /api/analytics/progress-distribution` - Progress status counters.
-- `GET /api/analytics/recent-activity` - Feed of latest updates.
-- `GET /api/analytics/funnel` - Chronological conversion funnel.
+### 📊 Analytics Engine
+*   `GET /api/analytics/summary` - Computes backlog KPI summaries (totals, active critical counters, averages, developer lead times).
+*   `GET /api/analytics/severity-distribution` - Grouped severity stats.
+*   `GET /api/analytics/progress-distribution` - Grouped progress stage stats.
+*   `GET /api/analytics/recent-activity` - ordered timeline logs of recent progress adjustments.
+*   `GET /api/analytics/funnel` - Aggregates chronologically sorted progress stages for release metrics.
+*   `GET /api/analytics/weekly-severity` - Returns weekly report counts, with dynamic range clipping.
+*   `GET /api/analytics/aging` - Average and max bug lifetime age.
