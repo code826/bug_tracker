@@ -42,7 +42,12 @@ import {
 } from './lib/formatters';
 
 function App() {
-  const [theme, setTheme] = React.useState(() => localStorage.getItem('bug-tracker-theme') || 'dark');
+  const [theme, setTheme] = React.useState(() => {
+    const saved = localStorage.getItem('bug-tracker-theme');
+    if (saved) return saved;
+    const hours = new Date().getHours();
+    return hours >= 6 && hours < 18 ? 'light' : 'dark';
+  });
 
   React.useEffect(() => {
     document.documentElement.dataset.theme = theme;
