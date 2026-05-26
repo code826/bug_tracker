@@ -210,11 +210,15 @@ async function getWeeklySeverity(dateRange) {
 
   const weeks = new Map();
   for (const doc of docs) {
-    const weekStart = getWeekStart(doc.dateReported);
-    const weekKey = buildWeekKey(weekStart);
+    const rawWeekStart = getWeekStart(doc.dateReported);
+    const weekStart = rawWeekStart < start ? start : rawWeekStart;
+    const rawWeekEnd = new Date(rawWeekStart.getTime() + 6 * 24 * 60 * 60 * 1000);
+    const weekEnd = rawWeekEnd > end ? end : rawWeekEnd;
+    const weekKey = buildWeekKey(rawWeekStart);
+    
     const entry = weeks.get(weekKey) || {
       weekStart: weekStart.toISOString(),
-      weekEnd: new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000).toISOString(),
+      weekEnd: toEndOfDay(weekEnd).toISOString(),
       total: 0,
       severityCounts: BUG_SEVERITIES.reduce((counts, severity) => {
         counts[severity] = 0;

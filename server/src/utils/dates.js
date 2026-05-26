@@ -51,7 +51,9 @@ function parseDateRange(value) {
 
   if (raw === 'last2Weeks') {
     const start = toStartOfDay(now);
-    start.setDate(start.getDate() - 13);
+    const day = start.getDay();
+    const diff = (day + 6) % 7;
+    start.setDate(start.getDate() - diff - 7);
     return {
       start,
       end: toEndOfDay(now),
