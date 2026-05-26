@@ -69,6 +69,37 @@ Stores historical logs of progress transitions. It represents a 1-to-many audit 
 
 ---
 
+## 🧮 Analytics Metrics & Mathematics
+
+To deliver a high-fidelity, enterprise-level analytical dashboard, the database aggregation pipelines and analytics services compute key performance indicators (KPIs) mathematically from active records and transition logs.
+
+Below is the technical specification of the major calculations performed in **`server/src/services/analytics.service.js`**:
+
+### 1. Average Estimated Fix Hours
+Computes the mean of estimated fix hours specified for all currently unresolved backlog items:
+$$\text{Average Fix Hours} = \frac{\sum_{i=1}^{N} \text{EstimatedFixHours}_i}{N}$$
+*   **Where:** $N$ is the total count of active, non-soft-deleted bugs currently in the database.
+*   **Code Reference:** Calculated dynamically using MongoDB’s `$avg` accumulator inside the aggregation framework.
+
+### 2. Average Backlog Age (Days)
+Measures the average duration that active bugs have remained in the backlog since they were reported:
+$$\text{Average Age} = \frac{\sum_{i=1}^{N} (\text{Current Timestamp} - \text{DateReported}_i)}{N \times 24 \times 60 \times 60 \times 1000}$$
+*   **Time Unit:** Computed in days.
+*   **Exclusions:** Bugs marked as soft-deleted (`deletedAt !== null`) are automatically excluded from the calculation.
+
+### 3. Average "Dev to Live" Cycle Time (Hours)
+Directly measures the velocity of the development pipeline by extracting empirical timestamps from the event audit trail (`ProgressTransition` collection), completely bypassing subjective estimations:
+$$\text{Average Dev to Live} = \frac{\sum_{k=1}^{M} (T_{\text{First Live}, k} - T_{\text{First Dev}, k})}{M}$$
+*   **Algorithm (Implementation in `getSummary`):**
+    1.  **Group Chronologically:** The engine pulls all chronological `ProgressTransition` records for active bugs grouped by `bugId`.
+    2.  **Locate Start ($T_{\text{First Dev}, k}$):** Locates the timestamp when the bug first entered the `In Development` status.
+    3.  **Locate Finish ($T_{\text{First Live}, k}$):** Locates the timestamp when that same bug subsequently reached the `Live` status.
+    4.  **Compute Duration:** Computes the delta in hours for each matching pair:
+        $$\text{Duration (Hours)} = \frac{T_{\text{First Live}} - T_{\text{First Dev}}}{1000 \times 60 \times 60}$$
+    5.  **Average Output:** Sums these durations and divides by the total number of bugs ($M$) that have successfully transitioned from work-in-progress to live production releases.
+
+---
+
 ## 🚀 Key Functional Capabilities (Fully Implemented)
 
 ### 1. Robust CRUD Queue Operations

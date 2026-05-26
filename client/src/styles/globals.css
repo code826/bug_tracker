@@ -605,9 +605,24 @@ button {
 }
 
 .chart-card-full .pie-chart {
-  max-width: 600px;
+  grid-template-columns: 340px minmax(0, 1fr);
+  max-width: 750px;
   margin: 0 auto;
   width: 100%;
+  gap: 40px;
+}
+
+.chart-card-full .pie-visual {
+  width: 340px;
+  height: 340px;
+}
+
+.chart-card-full .pie-center strong {
+  font-size: 3.5rem;
+}
+
+.chart-card-full .pie-center span {
+  font-size: 0.95rem;
 }
 
 .chart-header {
